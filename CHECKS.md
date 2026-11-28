@@ -91,6 +91,7 @@ The `URL` directive is only allowed to follow these directives:
 
 * `AllowVars`
 * `ByteServe`
+* `Description`
 * `EBLSecret`
 * `ebrarySite`
 * `EncryptVar`
