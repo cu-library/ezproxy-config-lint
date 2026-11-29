@@ -326,6 +326,7 @@ func (l *linter) ProcessLineAt(line, at string) (m []string) {
 	} else if l.State.InMultiline {
 		line = l.State.PreviousMultilineSegments + line
 		l.State.PreviousMultilineSegments = ""
+		l.State.InMultiline = false
 	}
 
 	// Line isn't a comment or empty.

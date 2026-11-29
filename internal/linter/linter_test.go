@@ -117,10 +117,15 @@ func TestMultilineDirective(t *testing.T) {
                       -File=MetadataFile \
                       -SignResponse=false -SignAssertion=true -EncryptAssertion=false \
                       -Cert=EZproxyCertNumber`
-	for _, line := range strings.Split(multiline, "\n") {
+	lines := strings.Split(multiline, "\n")
+	for i, line := range lines {
 		messages := linter.ProcessLineAt(line, "test:1")
 		if len(messages) != 0 {
 			t.Fatalf("Multiline directive was not properly processed: %q", messages)
+		}
+		wantInMultiline := i < len(lines)-1
+		if linter.State.InMultiline != wantInMultiline {
+			t.Fatalf("line %d: got InMultiline=%v, want %v", i+1, linter.State.InMultiline, wantInMultiline)
 		}
 	}
 	if linter.State.Previous != ShibbolethMetadata {
