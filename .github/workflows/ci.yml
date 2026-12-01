@@ -48,6 +48,16 @@ jobs:
       - name: Static analysis (go vet)
         run: go vet ./...
 
+      - name: Verify generated code is committed
+        run: |
+          go generate ./...
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Repository is dirty after 'go generate ./...' command"
+            git status --short
+            git --no-pager diff
+            exit 1
+          fi
+
       - name: Install staticcheck
         run: go install honnef.co/go/tools/cmd/staticcheck@latest
 
