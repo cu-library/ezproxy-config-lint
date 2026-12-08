@@ -1,0 +1,5 @@
+AnonymousURL +https://example.com/*
+Title A Title
+URL https://example.com
+IncludeFile includefile_subdirectory/IncludeFileHJs.txt
+AnonymousURL -*
