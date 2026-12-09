@@ -5,6 +5,7 @@
 package linter
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"os"
@@ -34,6 +35,26 @@ func TestProcessFileFollowsNestedIncludeAfterComment(t *testing.T) {
 	}
 	if warnings != 1 {
 		t.Fatalf("got %d warnings, want 1 from nested.txt", warnings)
+	}
+}
+
+func TestProcessFileEmptyNoVerboseOutput(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "empty.txt")
+	if err := os.WriteFile(path, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var buf bytes.Buffer
+	l := NewLinter(Config{Verbose: true, Output: &buf})
+	warnings, err := l.ProcessFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if warnings != 0 {
+		t.Fatalf("got %d warnings, want 0", warnings)
+	}
+	if buf.Len() != 0 {
+		t.Fatalf("expected no verbose output for empty file, got %q", buf.String())
 	}
 }
 
