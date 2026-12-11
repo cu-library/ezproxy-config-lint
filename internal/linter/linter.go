@@ -184,7 +184,7 @@ func (l *linter) processFile(filePath, includeFileDirectory string) (warningCoun
 			line = scanner.Text()
 			// Increment the line number.
 			lineNum++
-		} else if l.State.LastLineEmpty {
+		} else if l.State.LastLineEmpty || lineNum == 0 {
 			break
 		}
 
