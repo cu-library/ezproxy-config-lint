@@ -62,22 +62,22 @@ func DefaultConfig() Config {
 type state struct {
 	AddUserHeaderNeedsClosing bool
 	AnonymousURLNeedsClosing  bool
-	OpenOptions               []Directive
+	Current                   Directive `json:"-"`
 	InMultiline               bool
+	IsSeparator               bool
+	Label                     string `json:"PreviousLabel"`
 	LastLineEmpty             bool
 	OCLCTitle                 string
-	Label                     string    `json:"PreviousLabel"`
-	Current                   Directive `json:"-"`
-	IsSeparator               bool
+	OpenOptions               []Directive
 	Previous                  Directive `json:"PreviousDirective"`
 	PreviousMultilineSegments string
-	Source                    string
 	ProxyHostnameEditPatterns map[string]*regexp.Regexp
+	Source                    string
+	StanzaOrigins             map[string]string
 	Title                     string
 	URL                       string
-	URLOrigin                 string
 	URLAt                     string
-	StanzaOrigins             map[string]string
+	URLOrigin                 string
 }
 
 func NewState() *state {
@@ -89,10 +89,11 @@ func NewState() *state {
 
 type linter struct {
 	Config
-	State           *state
-	PreviousFiles   map[string]struct{}
-	PreviousTitles  map[string]string
-	PreviousOrigins map[string]string
+	IncludeFileRecursionDepth int
+	PreviousFiles             map[string]struct{}
+	PreviousOrigins           map[string]string
+	PreviousTitles            map[string]string
+	State                     *state
 }
 
 func NewLinter(c Config) *linter {
@@ -120,6 +121,11 @@ var (
 )
 
 func (l *linter) ProcessFile(filePath string) (warningCount int, err error) {
+	// Always set the IncludeFile recursion tracking field back to zero
+	// once this file path has been processed.
+	defer func() {
+		l.IncludeFileRecursionDepth = 0
+	}()
 	// IncludeFileDirectory is where files processed using the
 	// IncludeFile directive are found.
 	// This directory is set to the parent directory of the file
@@ -169,14 +175,29 @@ func (l *linter) processFile(filePath, includeFileDirectory string) (warningCoun
 	for {
 		// This hacky section is here to handle
 		// the case where the config file ends without
-		// an empty line.
-		// If the scanner was able to advance,
-		// get the line and increment the line number
-		// counter.
-		// If the scanner was unable to advance,
-		// and the last processed line wasn't empty,
-		// run the checks one last time with an
-		// empty line.
+		// a trailing empty line. We want the linter to
+		// consider the end of the file to be the end of
+		// the final stanza in that file.
+		//
+		// If the scanner was able to advance to the next
+		// line, we haven't reached the end of the file.
+		// Get that next line and process it.
+		//
+		// If the scanner was unable to advance to the next
+		// line, we've reached the end of the file.
+		// Process an empty line, which triggers checks that
+		// occur at the end of a stanza.
+		//
+		// This end of stanza processing is skipped if:
+		// - The last line we processed was empty. In that
+		//   case, end of stanza processing already
+		//   happened.
+		// - We are on line number 0, meaning this was an
+		//   empty file.
+		// - We are being called recursively due to an
+		//   IncludeFile directive. The end of a file being
+		//   processed due to an IncludeFile directive should
+		//   not be considered the end of a stanza.
 		line := ""
 		more := scanner.Scan()
 		if more {
@@ -184,7 +205,7 @@ func (l *linter) processFile(filePath, includeFileDirectory string) (warningCoun
 			line = scanner.Text()
 			// Increment the line number.
 			lineNum++
-		} else if l.State.LastLineEmpty || lineNum == 0 {
+		} else if l.State.LastLineEmpty || lineNum == 0 || l.IncludeFileRecursionDepth > 0 {
 			break
 		}
 
@@ -239,7 +260,9 @@ func (l *linter) processFile(filePath, includeFileDirectory string) (warningCoun
 				}
 			}
 
+			l.IncludeFileRecursionDepth++
 			includeFileWarningCount, err := l.processFile(includeFilePath, includeFileDirectory)
+			l.IncludeFileRecursionDepth--
 			if err != nil {
 				return warningCount, fmt.Errorf("error processing IncludeFile path on line %q: %w", line, err)
 			}
