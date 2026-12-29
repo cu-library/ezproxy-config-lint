@@ -266,6 +266,19 @@ func (l *linter) ProcessLineAt(line, at string) (m []string) {
 	// is uniform.
 	line = strings.TrimSpace(line)
 
+	l.State.LastLineEmpty = false
+
+	// Join continuations before interpreting a blank line or a comment.
+	if strings.HasSuffix(line, "\\") {
+		l.State.PreviousMultilineSegments += strings.TrimSuffix(line, "\\")
+		l.State.InMultiline = true
+		return m
+	} else if l.State.InMultiline {
+		line = l.State.PreviousMultilineSegments + line
+		l.State.PreviousMultilineSegments = ""
+		l.State.InMultiline = false
+	}
+
 	// Is the line empty, or an empty comment?
 	// If so, we're at the end of the stanza.
 	if line == "" || line == "#" {
@@ -305,8 +318,6 @@ func (l *linter) ProcessLineAt(line, at string) (m []string) {
 		return m
 	}
 
-	l.State.LastLineEmpty = false
-
 	// Is the line a comment?
 	if strings.HasPrefix(line, "#") {
 		if l.Source && strings.HasPrefix(line, "# Source - ") {
@@ -319,17 +330,6 @@ func (l *linter) ProcessLineAt(line, at string) (m []string) {
 			}
 		}
 		return m
-	}
-
-	// Is the line part of a multiline string?
-	if strings.HasSuffix(line, "\\") {
-		l.State.PreviousMultilineSegments += strings.TrimSuffix(line, "\\")
-		l.State.InMultiline = true
-		return m
-	} else if l.State.InMultiline {
-		line = l.State.PreviousMultilineSegments + line
-		l.State.PreviousMultilineSegments = ""
-		l.State.InMultiline = false
 	}
 
 	// Line isn't a comment or empty.
