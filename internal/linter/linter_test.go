@@ -154,6 +154,42 @@ func TestMultilineDirective(t *testing.T) {
 	}
 }
 
+func TestMultilineBeforeStanzaEnd(t *testing.T) {
+	l := NewLinter(Config{})
+	lines := []string{
+		"AnonymousURL +https://example.com/*",
+		"Title Example",
+		"URL https://example.com",
+		"AnonymousURL -*\\",
+		"",
+	}
+	for i, line := range lines {
+		if messages := l.ProcessLineAt(line, "test:1"); len(messages) != 0 {
+			t.Fatalf("line %d: unexpected warnings: %q", i+1, messages)
+		}
+	}
+	if l.State.Previous != AnonymousURL || l.State.AnonymousURLNeedsClosing || l.State.LastLineEmpty {
+		t.Fatal("expected the blank continuation to close AnonymousURL and keep the stanza open")
+	}
+	if messages := l.ProcessLineAt("", "test:1"); len(messages) != 0 || !l.State.LastLineEmpty {
+		t.Fatalf("expected the next blank line to end the stanza without warnings, got %q", messages)
+	}
+}
+
+func TestMultilineBeforeComment(t *testing.T) {
+	for _, suffix := range []string{"#", "#1"} {
+		l := NewLinter(Config{})
+		l.ProcessLineAt("", "test:1")
+		l.ProcessLineAt("Title Issue\\", "test:2")
+		if l.State.LastLineEmpty {
+			t.Fatal("a pending continuation is not an empty line")
+		}
+		if messages := l.ProcessLineAt(suffix, "test:3"); len(messages) != 0 || l.State.Title != "Issue"+suffix {
+			t.Fatalf("continuation %q: got title %q and warnings %q", suffix, l.State.Title, messages)
+		}
+	}
+}
+
 func TestFindReplacePair(t *testing.T) {
 	linter := NewLinter(Config{})
 	linter.State.Previous = Find
