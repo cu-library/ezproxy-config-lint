@@ -72,7 +72,8 @@ The `Title` directive is only allowed to follow these directives:
 * `DbVar7`
 * `DbVar8`
 * `DbVar9`
-* `OptionEbraryUnencodedTokens`
+* `Option ebraryUnencodedTokens`
+* `Option Cookie`
 * `Option DomainCookieOnly`
 * `Option NoCookie`
 * `Option CookiePassThrough`
@@ -120,7 +121,7 @@ The `AnonymousURL -*` directive is only allowed to follow these directives:
 * `Option NoMetaEZproxyRewriting`
 * `Option NoProxyFTP`
 * `Option NoUTF16`
-* `Option NoXForwardedFor`
+* `Option NoX-Forwarded-For`
 
 ---------
 
@@ -153,9 +154,7 @@ the `AnonymousURL` directive is only allowed to follow these directives:
 * `Domain`
 * `DomainJavaScript`
 * `Replace`
-* `AddUserHeader`
 * `NeverProxy`
-* `AnonymousURL`
 * `Option DomainCookieOnly`
 * `Option NoCookie`
 * `Option CookiePassThrough`
@@ -197,10 +196,11 @@ directives are only allowed to follow other 'opener' directives and:
 * `DbVar9`
 * `AddUserHeader`
 * `AnonymousURL`
+* `Option Cookie`
 * `ProxyHostnameEdit`
 
 'Opener' directives are `Option` directives which have a corresponding 'closer' `Option` directive.
-See [L4002](#l1004---anonymousurl-directive-is-out-of-order) for more information.
+See [L4002](#l4002---missing-option-at-end-of-stanza) for more information.
 
 ---------
 
@@ -228,7 +228,7 @@ directives are only allowed to follow other 'closer' directives and:
 * `NeverProxy`
 
 'Closer' directives are `Option` directives which have a corresponding 'opener' `Option` directive.
-See [L4002](#l1004---anonymousurl-directive-is-out-of-order)) for more information.
+See [L4002](#l4002---missing-option-at-end-of-stanza) for more information.
 
 ---------
 
@@ -253,6 +253,7 @@ The `ProxyHostnameEdit` directive is only allowed to follow the following direct
 * `AddUserHeader`
 * `AnonymousURL`
 * `ProxyHostnameEdit`
+* `Option Cookie`
 * `Option DomainCookieOnly`
 * `Option NoCookie`
 * `Option CookiePassThrough`
@@ -305,21 +306,20 @@ The `AddUserHeader` directive with no qualifiers is only allowed to follow these
 * `Replace`
 * `AnonymousURL`
 * `NeverProxy`
-* `ProxyHostnameEdit`
 * `Option Cookie`
 * `Option NoHideEZproxy`
 * `Option HttpsHyphens`
 * `Option NoMetaEZproxyRewriting`
 * `Option NoProxyFTP`
 * `Option NoUTF16`
-* `Option NoXForwardedFor`
+* `Option NoX-Forwarded-For`
 
 ---------
 
 ### L1012 - `AddUserHeader` directive is out of order
 
 Except for `AddUserHeader` with no qualifiers, used to 'close' previously defined `AddUserHeader`
-directives (see [L1011](#l1011---adduserheader-directive-is-out-of-order)),
+directives (see [L1011](#l1011---adduserheader-directive-with-no-qualifiers-is-out-of-order)),
 the `AddUserHeader` directive is only allowed to follow these directives:
 
 * `Group`
@@ -339,6 +339,7 @@ the `AddUserHeader` directive is only allowed to follow these directives:
 * `AddUserHeader`
 * `AnonymousURL`
 * `ProxyHostnameEdit`
+* `Option Cookie`
 * `Option DomainCookieOnly`
 * `Option NoCookie`
 * `Option CookiePassThrough`
@@ -413,7 +414,7 @@ See [OCLC Documentation](https://help.oclc.org/Library_Management/EZproxy/Config
 
 This check is enabled with the `-phe=true` option.
 
-The first qualifier to `ProxyHostnameEdit`, *find*, is a regular expression and should end in a dollar sign (`$`) to match the end of the string.
+The first qualifier to `ProxyHostnameEdit`, *find*, should end in a dollar sign (`$`) to match the end of the string.
 
 ---------
 
